@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Notatio Graphica</title>
+   <script src="./fxhash.min.js">
+     </script>
+  <script src="./p5.min.js">
+    </script>
+  <script src="./Tone.min.js"></script>
+</head>
+<body>
+<script src="./index.js"></script>
+<script>
+// Listen for snapshot requests from the gallery parent
+window.addEventListener('message', function(e) {
+  if (e.data === 'snapshot-request') {
+    var canvas = document.getElementById('fxcanvas');
+    if (canvas) {
+      try {
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        window.parent.postMessage({ type: 'snapshot', dataUrl: dataUrl }, '*');
+      } catch(err) {
+        window.parent.postMessage({ type: 'snapshot-error' }, '*');
+      }
+    }
+  }
+});
+
+// Auto-send snapshot when fxhash preview triggers (score is built)
+window.addEventListener('fxhash-preview', function() {
+  setTimeout(function() {
+    var canvas = document.getElementById('fxcanvas');
+    if (canvas) {
+      try {
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        window.parent.postMessage({ type: 'snapshot-ready', dataUrl: dataUrl }, '*');
+      } catch(err) {}
+    }
+  }, 200);
+});
+</script>
+</body>
+</html>

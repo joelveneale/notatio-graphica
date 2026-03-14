@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J. Juva</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'Taken by Vultures';
+      src: url('taken-by-vultures.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Taken by Vultures Alt';
+      src: url('taken-by-vultures-alt.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --surface: #0e0e0e;
+      --border: #181818;
+      --text-primary: #ededed;
+      --text-secondary: #999;
+      --text-muted: #555;
+      --text-dim: #383838;
+      --accent: #c8a87c;
+      --accent-dim: rgba(200, 168, 124, 0.12);
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+      --display: 'Taken by Vultures', cursive;
+      --display-alt: 'Taken by Vultures Alt', cursive;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text-primary);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 32px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 40%, rgba(200, 168, 124, 0.04) 0%, transparent 70%),
+        radial-gradient(circle at 30% 80%, rgba(200, 168, 124, 0.02) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* Subtle grain overlay */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .hero-name {
+      font-family: var(--display);
+      font-size: clamp(64px, 14vw, 160px);
+      color: var(--text-primary);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-muted);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-top: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-line {
+      width: 40px;
+      height: 1px;
+      background: var(--text-dim);
+      margin: 40px auto 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      animation: drift 2.5s ease-in-out infinite;
+      z-index: 1;
+    }
+    @keyframes drift {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.4; }
+      50% { transform: translateX(-50%) translateY(6px); opacity: 1; }
+    }
+
+    /* ===== SECTIONS ===== */
+    section {
+      padding: 100px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 300;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: var(--display);
+      font-size: clamp(32px, 6vw, 56px);
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+
+    .section-text {
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      max-width: 560px;
+    }
+
+    /* ===== PROJECT CARDS ===== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .project-card:hover {
+      border-color: #2a2a2a;
+      transform: translateY(-2px);
+    }
+
+    .card-visual {
+      aspect-ratio: 16/9;
+      background: #111;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-visual .card-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.6;
+      transition: opacity 0.4s;
+    }
+    .project-card:hover .card-bg { opacity: 0.85; }
+
+    .card-type {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: rgba(0,0,0,0.6);
+      padding: 4px 10px;
+      border-radius: 1px;
+      backdrop-filter: blur(6px);
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+    .card-body h3 {
+      font-family: var(--display);
+      font-size: 28px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .card-body p {
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .card-body .card-arrow {
+      display: inline-block;
+      margin-top: 16px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: transform 0.2s;
+    }
+    .project-card:hover .card-arrow { transform: translateX(4px); }
+
+    /* ===== LINKS SECTION ===== */
+    .links-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 36px;
+    }
+
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all 0.3s;
+      letter-spacing: 0.01em;
+    }
+    .link-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .link-pill .link-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* ===== ABOUT ===== */
+    .about-section {
+      border-top: 1px solid var(--border);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      padding: 32px 40px;
+      border-top: 1px solid #111;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      section { padding: 72px 24px; }
+      .projects-grid { grid-template-columns: 1fr; }
+      footer { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1 class="hero-name">J. Juva</h1>
+    <p class="hero-sub">Music · Code · Generative Art</p>
+    <div class="hero-line"></div>
+    <span class="hero-scroll">↓ Scroll</span>
+  </div>
+
+  <!-- WORK -->
+  <section id="work">
+    <p class="section-label">01 — Work</p>
+    <h2 class="section-title">Projects</h2>
+    <p class="section-text">
+      Generative systems, sound design, and code — things built at the
+      intersection of music and software.
+    </p>
+
+    <div class="projects-grid">
+
+      <!-- Notatio Graphica -->
+      <a href="notatio-graphica/" class="project-card">
+        <div class="card-visual">
+          <div class="card-bg" style="background: linear-gradient(135deg, #1a1612 0%, #2a1f16 40%, #0e1a10 100%);"></div>
+          <span class="card-type">Generative AV</span>
+        </div>
+        <div class="card-body">
+          <h3>Notatio Graphica</h3>
+          <p>A long-form generative audio visual piece. p5.js, Tone.js, and fxhash determinism. Mint your own unique edition — one per person, free, no blockchain.</p>
+          <span class="card-arrow">View & Mint →</span>
+        </div>
+      </a>
+
+      <!-- Sample Stack -->
+      <a href="#" class="project-card">
+        <div class="card-visual">
+          <div class="card-bg" style="background: linear-gradient(135deg, #1a0e24 0%, #24102a 40%, #0e0e1a 100%);"></div>
+          <span class="card-type">Web App</span>
+        </div>
+        <div class="card-body">
+          <h3>Sample Stack</h3>
+          <p>A browser-based beat maker and sample sequencer. Chop, loop, and sequence — no install, no account. Built for quick sketches.</p>
+          <span class="card-arrow">Coming Soon</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- LISTEN -->
+  <section id="listen">
+    <p class="section-label">02 — Listen</p>
+    <h2 class="section-title">Music</h2>
+    <p class="section-text">
+      Beats, experiments, and long-form pieces. Find everything on Bandcamp.
+    </p>
+
+    <div class="links-grid" style="margin-top: 36px;">
+      <a href="https://jjuva.bandcamp.com" target="_blank" rel="noopener" class="link-pill">
+        <span class="link-icon">●</span>
+        Bandcamp
+      </a>
+      <a href="https://soundcloud.com/jjuva" target="_blank" rel="noopener" class="link-pill">
+        <span class="link-icon">◐</span>
+        SoundCloud
+      </a>
+      <a href="https://open.spotify.com/artist/jjuva" target="_blank" rel="noopener" class="link-pill">
+        <span class="link-icon">◉</span>
+        Spotify
+      </a>
+    </div>
+  </section>
+
+  <!-- CONNECT -->
+  <section id="connect">
+    <p class="section-label">03 — Connect</p>
+    <h2 class="section-title">Links</h2>
+
+    <div class="links-grid">
+      <a href="https://instagram.com/jjuva" target="_blank" rel="noopener" class="link-pill">
+        <span class="link-icon">◻</span>
+        Instagram
+      </a>
+      <a href="https://github.com/jjuva" target="_blank" rel="noopener" class="link-pill">
+        <span class="link-icon">⬡</span>
+        GitHub
+      </a>
+      <a href="mailto:hello@jjuva.com" class="link-pill">
+        <span class="link-icon">✉</span>
+        Email
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© J. Juva 2026</span>
+    <span>Music · Code · Generative Art</span>
+  </footer>
+
+</body>
+</html>

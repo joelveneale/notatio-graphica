@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notatio Graphica — J. Juva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #0d0d0d;
+      --border: #1a1a1a;
+      --border-light: #222;
+      --text-primary: #f0f0f0;
+      --text-secondary: #888;
+      --text-muted: #555;
+      --text-dim: #444;
+      --text-ghost: #333;
+      --mono: 'JetBrains Mono', monospace;
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: #d4d4d4;
+      font-family: var(--serif);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 32px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    header h1 {
+      font-size: 28px; font-weight: 400;
+      letter-spacing: -0.02em; color: var(--text-primary);
+    }
+    header .subtitle {
+      font-family: var(--mono); font-size: 11px; color: var(--text-muted);
+      font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px;
+    }
+    nav { display: flex; gap: 24px; font-family: var(--sans); font-size: 13px; }
+    nav button {
+      background: none; border: none; color: var(--text-muted); cursor: pointer;
+      padding: 4px 0; border-bottom: 1px solid transparent;
+      font-family: inherit; font-size: inherit; letter-spacing: 0.04em; transition: color 0.2s;
+    }
+    nav button.active { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+
+    main { padding: 48px 40px 80px; max-width: 1280px; margin: 0 auto; }
+
+    .piece-frame {
+      position: relative; width: 100%; aspect-ratio: 16/10;
+      background: #000; border-radius: 2px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .piece-frame iframe {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+    .piece-frame .overlay-hint {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 16px 20px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.75));
+      font-family: var(--mono); font-size: 10px; color: #777;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      pointer-events: none; opacity: 1; transition: opacity 0.6s;
+    }
+    .piece-frame:hover .overlay-hint { opacity: 0; }
+
+    .info-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-top: 32px; gap: 40px; flex-wrap: wrap;
+    }
+    .info-text {
+      flex: 1; min-width: 280px; font-family: var(--sans);
+      font-size: 14px; line-height: 1.7; color: var(--text-secondary); max-width: 520px;
+    }
+    .viewing-badge {
+      margin-top: 16px; padding: 12px 16px;
+      background: #111; border: 1px solid var(--border-light); border-radius: 2px;
+      font-family: var(--mono); font-size: 11px; color: #666;
+    }
+    .viewing-badge button {
+      margin-left: 16px; background: none; border: none;
+      color: var(--text-secondary); cursor: pointer; text-decoration: underline;
+      font-family: var(--mono); font-size: 11px;
+    }
+
+    .mint-area { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
+    .mint-btn {
+      background: transparent; color: var(--text-primary);
+      border: 1px solid var(--text-primary); padding: 14px 36px;
+      font-family: var(--serif); font-size: 18px; cursor: pointer;
+      border-radius: 1px; transition: all 0.4s ease; letter-spacing: 0.02em;
+    }
+    .mint-btn:hover { background: var(--text-primary); color: var(--bg); }
+    .mint-btn:disabled { cursor: default; opacity: 0.4; }
+    .mint-btn.minting { background: #333; color: var(--text-secondary); border-color: #333; cursor: wait; }
+    .minted-badge {
+      padding: 14px 36px; border: 1px solid #2a2a2a;
+      font-family: var(--serif); font-size: 18px; color: #666;
+      border-radius: 1px; text-align: right;
+    }
+    .minted-badge button {
+      display: block; margin-top: 8px; background: none; border: none;
+      color: var(--text-secondary); cursor: pointer; text-decoration: underline;
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; margin-left: auto;
+    }
+    .edition-count {
+      font-family: var(--mono); font-size: 10px; color: var(--text-dim); letter-spacing: 0.08em;
+    }
+
+    .certificate {
+      margin-top: 40px; padding: 24px;
+      border: 1px solid var(--border); background: var(--surface); border-radius: 2px;
+    }
+    .certificate h3 {
+      font-family: var(--mono); font-size: 9px; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 12px; font-weight: 400;
+    }
+    .certificate-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px;
+    }
+    .cert-field label {
+      display: block; font-family: var(--mono); font-size: 9px; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px;
+    }
+    .cert-field span { font-family: var(--sans); font-size: 14px; color: #bbb; }
+
+    .meta-grid {
+      margin-top: 32px; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1px; background: var(--border); border: 1px solid var(--border);
+    }
+    .meta-cell { background: var(--bg); padding: 16px 20px; }
+    .meta-cell label {
+      display: block; font-family: var(--mono); font-size: 9px; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px;
+    }
+    .meta-cell span { font-family: var(--sans); font-size: 13px; color: #bbb; }
+
+    .gallery-header {
+      display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 32px;
+    }
+    .gallery-header h2 { font-size: 22px; font-weight: 400; color: #e0e0e0; }
+
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;
+    }
+    .gallery-card {
+      position: relative; background: #111; border: 2px solid transparent;
+      border-radius: 2px; overflow: hidden; cursor: pointer;
+      transition: border-color 0.3s; aspect-ratio: 16/10;
+    }
+    .gallery-card:hover { border-color: #333; }
+    .gallery-card.yours { border-color: #444; }
+    .gallery-card img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .gallery-card .card-placeholder {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 10px; color: var(--text-ghost);
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: linear-gradient(135deg, #111 0%, #181818 100%);
+    }
+    .gallery-card .card-placeholder.generating {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    .gallery-card .card-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 8px 10px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      font-family: var(--mono); font-size: 10px; color: #aaa; letter-spacing: 0.05em;
+    }
+    .gallery-card .card-owner {
+      font-size: 9px; color: var(--text-muted); margin-top: 2px;
+    }
+
+    .ledger {
+      margin-top: 48px; border-top: 1px solid var(--border); padding-top: 24px;
+    }
+    .ledger h3 {
+      font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 16px; font-weight: 400;
+    }
+    .ledger-row {
+      display: flex; justify-content: space-between; padding: 8px 0;
+      border-bottom: 1px solid #111; font-family: var(--mono);
+      font-size: 11px; color: var(--text-muted); flex-wrap: wrap; gap: 8px;
+    }
+    .ledger-row.yours span:first-child { color: #aaa; }
+
+    .empty-state { text-align: center; padding: 120px 40px; }
+    .empty-state p {
+      font-family: var(--sans); font-size: 15px; color: var(--text-muted); margin-bottom: 32px;
+    }
+    .empty-state button {
+      background: transparent; color: #ccc; border: 1px solid #333;
+      padding: 12px 28px; font-family: var(--serif); font-size: 16px;
+      cursor: pointer; border-radius: 1px;
+    }
+
+    footer {
+      padding: 24px 40px; border-top: 1px solid #111;
+      display: flex; justify-content: space-between;
+      font-family: var(--mono); font-size: 10px; color: var(--text-ghost);
+      letter-spacing: 0.06em; flex-wrap: wrap; gap: 8px;
+    }
+
+    .loading {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 11px; color: var(--text-ghost); letter-spacing: 0.1em;
+    }
+
+    /* Hidden snapshot iframe */
+    #snapshot-frame {
+      position: fixed; top: -9999px; left: -9999px;
+      width: 800px; height: 500px;
+      border: none; pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      header, main, footer { padding-left: 20px; padding-right: 20px; }
+      .info-row { flex-direction: column; }
+      .mint-area { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app" class="loading">LOADING…</div>
+<iframe id="snapshot-frame"></iframe>
+
+<script>
+// ============================================================
+// UTILITIES
+// ============================================================
+function djb2(str) {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash);
+}
+
+function getDeviceFingerprint() {
+  let canvasHash = 'no-canvas';
+  try {
+    const c = document.createElement('canvas');
+    c.width = 200; c.height = 50;
+    const ctx = c.getContext('2d');
+    ctx.textBaseline = 'top';
+    ctx.font = "14px 'Arial'";
+    ctx.fillStyle = '#f60';
+    ctx.fillRect(80, 2, 60, 20);
+    ctx.fillStyle = '#069';
+    ctx.fillText('fingerprint', 2, 15);
+    ctx.fillStyle = 'rgba(102,204,0,0.7)';
+    ctx.fillText('fingerprint', 4, 17);
+    canvasHash = c.toDataURL();
+  } catch (e) {}
+
+  const signals = [
+    canvasHash,
+    navigator.userAgent || '',
+    screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    navigator.language || '',
+    navigator.hardwareConcurrency || '',
+    navigator.maxTouchPoints || 0,
+  ].join('||');
+
+  return 'fp_' + djb2(signals);
+}
+
+function fingerprintToFxHash(fp) {
+  const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  let seed = djb2(fp + '-fxhash-seed');
+  function nextRand() {
+    seed = (seed * 16807 + 0) % 2147483647;
+    return (seed - 1) / 2147483646;
+  }
+  let hash = 'oo';
+  for (let i = 0; i < 49; i++) {
+    hash += ALPHABET[Math.floor(nextRand() * ALPHABET.length)];
+  }
+  return hash;
+}
+
+// ============================================================
+// STORAGE
+// ============================================================
+const Storage = {
+  async get(key, shared = false) {
+    if (window.storage) {
+      try { return await window.storage.get(key, shared); } catch(e) { return null; }
+    }
+    try {
+      const v = localStorage.getItem((shared ? 'shared:' : '') + key);
+      return v ? { value: v } : null;
+    } catch(e) { return null; }
+  },
+  async set(key, value, shared = false) {
+    if (window.storage) {
+      try { return await window.storage.set(key, value, shared); } catch(e) { return null; }
+    }
+    try { localStorage.setItem((shared ? 'shared:' : '') + key, value); return {}; } catch(e) { return null; }
+  }
+};
+
+// ============================================================
+// THUMBNAIL CACHE
+// ============================================================
+const thumbCache = {}; // fxHash -> dataUrl (in-memory for this session)
+
+async function loadThumbCache() {
+  try {
+    const result = await Storage.get('ng-thumbs');
+    if (result?.value) {
+      const parsed = JSON.parse(result.value);
+      Object.assign(thumbCache, parsed);
+    }
+  } catch(e) {}
+}
+
+async function saveThumbCache() {
+  try {
+    await Storage.set('ng-thumbs', JSON.stringify(thumbCache));
+  } catch(e) {}
+}
+
+// ============================================================
+// SNAPSHOT QUEUE — generates thumbnails one at a time
+// ============================================================
+let snapshotQueue = [];
+let snapshotBusy = false;
+
+function queueSnapshot(fxHash) {
+  if (thumbCache[fxHash]) return; // Already have it
+  if (snapshotQueue.includes(fxHash)) return; // Already queued
+  snapshotQueue.push(fxHash);
+  processSnapshotQueue();
+}
+
+function processSnapshotQueue() {
+  if (snapshotBusy || snapshotQueue.length === 0) return;
+  snapshotBusy = true;
+
+  const fxHash = snapshotQueue.shift();
+  const frame = document.getElementById('snapshot-frame');
+  let timeout;
+  let resolved = false;
+
+  function onMessage(e) {
+    if (resolved) return;
+    if (e.data?.type === 'snapshot-ready' || e.data?.type === 'snapshot') {
+      resolved = true;
+      clearTimeout(timeout);
+      window.removeEventListener('message', onMessage);
+
+      thumbCache[fxHash] = e.data.dataUrl;
+      saveThumbCache();
+
+      // Update the gallery card image if it exists
+      const img = document.querySelector(`[data-thumb-hash="${fxHash}"]`);
+      if (img) {
+        img.outerHTML = `<img src="${e.data.dataUrl}" data-thumb-hash="${fxHash}" alt="Edition">`;
+      }
+
+      frame.src = 'about:blank';
+      snapshotBusy = false;
+      // Small delay before next to let GC clean up p5/Tone instances
+      setTimeout(() => processSnapshotQueue(), 300);
+    }
+  }
+
+  function onTimeout() {
+    if (resolved) return;
+    resolved = true;
+    window.removeEventListener('message', onMessage);
+
+    // Try requesting snapshot manually (piece may have rendered but event didn't fire)
+    try { frame.contentWindow.postMessage('snapshot-request', '*'); } catch(e) {}
+
+    // Wait briefly for the manual request response
+    const fallbackHandler = function(e) {
+      if (e.data?.type === 'snapshot') {
+        thumbCache[fxHash] = e.data.dataUrl;
+        saveThumbCache();
+        const img = document.querySelector(`[data-thumb-hash="${fxHash}"]`);
+        if (img) {
+          img.outerHTML = `<img src="${e.data.dataUrl}" data-thumb-hash="${fxHash}" alt="Edition">`;
+        }
+      }
+      window.removeEventListener('message', fallbackHandler);
+    };
+    window.addEventListener('message', fallbackHandler);
+    setTimeout(() => {
+      window.removeEventListener('message', fallbackHandler);
+      frame.src = 'about:blank';
+      snapshotBusy = false;
+      setTimeout(() => processSnapshotQueue(), 300);
+    }, 2000);
+  }
+
+  window.addEventListener('message', onMessage);
+  // Give the piece up to 8 seconds to render its first frame
+  timeout = setTimeout(onTimeout, 8000);
+  frame.src = pieceUrl(fxHash);
+}
+
+// ============================================================
+// APP STATE
+// ============================================================
+let state = {
+  fingerprint: null,
+  myEdition: null,
+  allEditions: [],
+  activeSeed: null,
+  view: 'main',
+  mintState: 'idle',
+  loading: true,
+};
+
+// ============================================================
+// INIT
+// ============================================================
+async function init() {
+  state.fingerprint = getDeviceFingerprint();
+  await loadThumbCache();
+
+  let ledger = [];
+  const result = await Storage.get('ng-ledger', true);
+  if (result?.value) {
+    try { ledger = JSON.parse(result.value); } catch(e) {}
+  }
+  state.allEditions = ledger;
+
+  const existing = ledger.find(ed => ed.fingerprint === state.fingerprint);
+  if (existing) {
+    state.myEdition = existing;
+    state.mintState = 'already';
+  }
+
+  state.loading = false;
+  render();
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+async function doMint() {
+  if (!state.fingerprint || state.mintState === 'done' || state.mintState === 'already') return;
+
+  state.mintState = 'minting';
+  render();
+
+  const fxHash = fingerprintToFxHash(state.fingerprint);
+  const edition = {
+    fxHash,
+    number: state.allEditions.length + 1,
+    fingerprint: state.fingerprint,
+    mintedAt: new Date().toISOString(),
+    id: 'ed-' + djb2(state.fingerprint + '-id'),
+  };
+
+  state.allEditions = [...state.allEditions, edition];
+  state.myEdition = edition;
+  state.activeSeed = fxHash;
+
+  await Storage.set('ng-ledger', JSON.stringify(state.allEditions), true);
+
+  // Queue a thumbnail snapshot for the new edition
+  queueSnapshot(fxHash);
+
+  setTimeout(() => { state.mintState = 'done'; render(); }, 600);
+  render();
+}
+
+function viewEdition(fxHash) {
+  state.activeSeed = fxHash;
+  state.view = 'main';
+  render();
+}
+
+function viewOriginal() {
+  state.activeSeed = null;
+  state.view = 'main';
+  render();
+}
+
+function setView(v) {
+  state.view = v;
+  if (v === 'main') state.activeSeed = null;
+  render();
+
+  // When switching to gallery, queue snapshots for any editions missing thumbs
+  if (v === 'gallery') {
+    state.allEditions.forEach(ed => queueSnapshot(ed.fxHash));
+  }
+}
+
+// ============================================================
+// PIECE URL
+// ============================================================
+function pieceUrl(fxHash) {
+  if (fxHash) return `piece.html?fxhash=${encodeURIComponent(fxHash)}`;
+  return 'piece.html';
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  const app = document.getElementById('app');
+
+  if (state.loading) {
+    app.className = 'loading';
+    app.innerHTML = 'LOADING…';
+    return;
+  }
+
+  app.className = '';
+  const hasMinted = state.mintState === 'done' || state.mintState === 'already';
+  const currentHash = state.activeSeed;
+  const isViewingEdition = currentHash !== null;
+
+  let html = '';
+
+  // Header
+  html += `
+    <header>
+      <div>
+        <h1>Notatio Graphica</h1>
+        <p class="subtitle"><a href="../" style="color:inherit;text-decoration:none;">J. Juva</a> — Generative Audio Visual — One Per Person</p>
+      </div>
+      <nav>
+        <button class="${state.view === 'main' ? 'active' : ''}" onclick="viewOriginal()">Original</button>
+        <button class="${state.view === 'gallery' ? 'active' : ''}" onclick="setView('gallery')">All Editions (${state.allEditions.length})</button>
+      </nav>
+    </header>
+  `;
+
+  if (state.view === 'main') {
+    html += `<main>`;
+
+    // Live piece iframe (only for the main view / active edition)
+    html += `
+      <div class="piece-frame">
+        <iframe src="${pieceUrl(currentHash)}" allow="autoplay" sandbox="allow-scripts allow-same-origin"></iframe>
+        <div class="overlay-hint">Click the piece to begin · Click again to end</div>
+      </div>
+    `;
+
+    // Info row
+    html += `<div class="info-row">`;
+    html += `
+      <div class="info-text">
+        <p>A long-form generative audio visual piece. Each visitor can mint exactly one edition — unique to their device, deterministically generated, and permanently theirs. No blockchain. No cost. One person, one artwork.</p>
+        ${isViewingEdition ? `
+          <div class="viewing-badge">
+            Viewing Edition — Hash: ${currentHash.slice(0, 16)}…
+            <button onclick="viewOriginal()">Back to original</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    // Mint area
+    html += `<div class="mint-area">`;
+    if (hasMinted) {
+      html += `
+        <div class="minted-badge">
+          Edition Minted ✓
+          <button onclick="viewEdition('${state.myEdition.fxHash}')">View your edition →</button>
+        </div>
+      `;
+    } else if (state.mintState === 'minting') {
+      html += `<button class="mint-btn minting" disabled>Generating…</button>`;
+    } else {
+      html += `<button class="mint-btn" onclick="doMint()">Mint Your Edition</button>`;
+    }
+    html += `<span class="edition-count">${state.allEditions.length} EDITION${state.allEditions.length !== 1 ? 'S' : ''} MINTED WORLDWIDE</span>`;
+    html += `</div></div>`;
+
+    // Certificate
+    if (state.myEdition) {
+      const ed = state.myEdition;
+      html += `
+        <div class="certificate">
+          <h3>Your Edition Certificate</h3>
+          <div class="certificate-grid">
+            <div class="cert-field"><label>Edition</label><span>#${ed.number}</span></div>
+            <div class="cert-field"><label>fxhash</label><span>${ed.fxHash.slice(0, 16)}…</span></div>
+            <div class="cert-field"><label>Device ID</label><span>${ed.fingerprint.slice(0, 12)}…</span></div>
+            <div class="cert-field"><label>Minted</label><span>${new Date(ed.mintedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Metadata
+    const seedDisplay = currentHash ? currentHash.slice(0, 16) + '…' : 'Original';
+    html += `
+      <div class="meta-grid">
+        <div class="meta-cell"><label>Medium</label><span>Generative Code</span></div>
+        <div class="meta-cell"><label>Stack</label><span>p5.js · Tone.js · fxhash</span></div>
+        <div class="meta-cell"><label>Edition Type</label><span>1 Per Device</span></div>
+        <div class="meta-cell"><label>Hash</label><span>${seedDisplay}</span></div>
+        <div class="meta-cell"><label>Cost</label><span>Free</span></div>
+        <div class="meta-cell"><label>Blockchain</label><span>None</span></div>
+      </div>
+    `;
+
+    html += `</main>`;
+
+  } else {
+    // Gallery view — static thumbnails
+    html += `<main>`;
+
+    if (state.allEditions.length === 0) {
+      html += `
+        <div class="empty-state">
+          <p>No editions minted yet. Be the first.</p>
+          <button onclick="setView('main')">View the original →</button>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="gallery-header">
+          <h2>All Editions</h2>
+        </div>
+        <div class="gallery-grid">
+          ${state.allEditions.map(ed => {
+            const thumb = thumbCache[ed.fxHash];
+            const isYours = ed.fingerprint === state.fingerprint;
+            const cardContent = thumb
+              ? `<img src="${thumb}" data-thumb-hash="${ed.fxHash}" alt="Edition #${ed.number}">`
+              : `<div class="card-placeholder generating" data-thumb-hash="${ed.fxHash}">Generating…</div>`;
+            return `
+              <div class="gallery-card ${isYours ? 'yours' : ''}" onclick="viewEdition('${ed.fxHash}')">
+                ${cardContent}
+                <div class="card-label">
+                  <div>#${ed.number} — ${ed.fxHash.slice(0, 12)}…</div>
+                  <div class="card-owner">${isYours ? 'Your edition' : ed.fingerprint.slice(0, 8) + '…'}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="ledger">
+          <h3>Mint Ledger</h3>
+          ${state.allEditions.map(ed => {
+            const isYours = ed.fingerprint === state.fingerprint;
+            return `
+              <div class="ledger-row ${isYours ? 'yours' : ''}">
+                <span>#${ed.number} ${isYours ? '(you)' : ''}</span>
+                <span>${ed.fxHash.slice(0, 16)}…</span>
+                <span>${ed.fingerprint.slice(0, 10)}…</span>
+                <span>${new Date(ed.mintedAt).toLocaleDateString('en-GB', {
+                  day: 'numeric', month: 'short', year: 'numeric',
+                  hour: '2-digit', minute: '2-digit'
+                })}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    html += `</main>`;
+  }
+
+  // Footer
+  html += `
+    <footer>
+      <span><a href="../" style="color:inherit;text-decoration:none;">J. Juva</a> — Notatio Graphica</span>
+      <span>No blockchain. No gas. No scarcity. One per person.</span>
+    </footer>
+  `;
+
+  app.innerHTML = html;
+}
+
+// Go
+init();
+</script>
+
+</body>
+</html>
